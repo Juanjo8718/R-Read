@@ -28,8 +28,8 @@ function iniciarSesion(e) {
 }
 
 function cerrarSesion(e) {
-    if (e) e.preventDefault();
-    e.stopPropagation();
+    if (e){ e.preventDefault();
+          }
     
     if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
         sessionStorage.removeItem('sesionActiva');
