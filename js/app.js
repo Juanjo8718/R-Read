@@ -29,9 +29,10 @@ function iniciarSesion(e) {
 
 function cerrarSesion(e) {
     if (e) e.preventDefault();
+
     if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
         sessionStorage.removeItem('sesionActiva');
-        window.location.href = 'index.html';
+        window.location.replace('./index.html');
     }
 }
 
