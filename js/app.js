@@ -23,29 +23,29 @@ function iniciarSesion(e) {
         };
     }
 
-   if (usuarioAutenticado) {
-    sessionStorage.setItem('sesionActiva', JSON.stringify(usuarioAutenticado));
-    registrarAcceso(usuarioAutenticado); 
-    window.location.href = usuarioAutenticado.url;
+    if (usuarioAutenticado) {
+        sessionStorage.setItem('sesionActiva', JSON.stringify(usuarioAutenticado));
+        registrarAcceso(usuarioAutenticado);
+        window.location.href = usuarioAutenticado.url;
 
-} else {
-    document.getElementById('errorMsg').classList.remove('d-none');
-}
-}
-
-function cerrarSesion(){
-    if(confirm('¿Estás seguro de que deseas cerrar sesión?')){
-        sessionStorage.removeItem('sesionActiva');
-        window.location.href='index.html';
+    } else {
+        document.getElementById('errorMsg').classList.remove('d-none');
     }
 }
 
-function saltarLoginSiAutenticado(){
-    const sesion=JSON.parse(sessionStorage.getItem('sesionActiva'));
+function cerrarSesion() {
+    if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+        sessionStorage.removeItem('sesionActiva');
+        window.location.href = 'index.html';
+    }
+}
 
-    if(sesion){
+function saltarLoginSiAutenticado() {
+    const sesion = JSON.parse(sessionStorage.getItem('sesionActiva'));
+
+    if (sesion) {
         alert(`Ya tienes una sesión iniciada como ${sesion.rol}`);
-        window.location.href=sesion.url;
+        window.location.href = sesion.url;
     }
 }
 
@@ -58,18 +58,15 @@ function verificarAcceso(rolRequerido) {
     }
 
     if (sesion.rol !== rolRequerido) {
-        const paginaActual = window.location.pathname.split('/').pop();
-
-        if (paginaActual !== sesion.url) {
-            window.location.href = sesion.url;
-        } else {
-            console.error(`Rol requerido "${rolRequerido}" no coincide con "${sesion.rol}"`);
-        }
+        window.location.href = sesion.url;
         return;
     }
 
-    document.getElementById('infoUsuario').textContent =
-        `🤦‍♀️${sesion.user} (${sesion.rol})`;
+    const infoUsuario = document.getElementById('infoUsuario');
+
+    if (infoUsuario) {
+        infoUsuario.textContent = `🤦‍♀️${sesion.user} (${sesion.rol})`;
+    }
 }
 
 function registrarAcceso(usuario) {

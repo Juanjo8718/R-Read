@@ -12,7 +12,8 @@
 
 <body>
     <nav class="navbar bg-body-tertiary mb-4 shadow-sm sticky-top">
-            </form>
+        <div class="container-fluid">
+            <span class="navbar-brand fw-medium">Añadir libro</span>
             <a href="principalAdmin.html" class="btn-regresar" aria-label="Regresar">
                 <i class="bi bi-chevron-left"></i>
             </a>
@@ -31,6 +32,16 @@
                     <div class="input-titulo-libro">
                         <input type="text" id="titulo" placeholder="Añadir titulo" aria-label="Añadir título">
                     </div>
+
+                    <!-- Búsqueda en Open Library -->
+                    <div class="text-center my-2">
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="autocompletarFormulario()">
+                            <i class="bi bi-search"></i> Buscar datos en Open Library
+                        </button>
+                        <div id="estadoBusqueda" class="small mt-1" role="status"></div>
+                    </div>
+
+                    <img id="vistaPortada" class="img-fluid d-none mb-2" alt="Vista previa de la portada">
 
                     <div class="contenedor-boton-portada">
                         <label for="archivo-portada" class="btn-añadir-portada">
@@ -100,6 +111,7 @@
         </div>
     </div>
 
+    <script src="js/openlibrary.js"></script>
 </body>
 
 </html>
