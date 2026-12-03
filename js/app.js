@@ -23,14 +23,14 @@ function iniciarSesion(e) {
         };
     }
 
-    if (usuarioAutenticado) {
-        sessionStorage.setItem('sesionActiva', JSON.stringify(usuarioAutenticado));
-        registrarAcceso();
-        window.location.href = usuarioAutenticado.url;
+   if (usuarioAutenticado) {
+    sessionStorage.setItem('sesionActiva', JSON.stringify(usuarioAutenticado));
+    registrarAcceso(usuarioAutenticado); 
+    window.location.href = usuarioAutenticado.url;
 
-    } else {
-        document.getElementById('errorMsg').classList.remove('d-none');
-    }
+} else {
+    document.getElementById('errorMsg').classList.remove('d-none');
+}
 }
 
 function cerrarSesion(){
@@ -72,10 +72,15 @@ function verificarAcceso(rolRequerido) {
         `🤦‍♀️${sesion.user} (${sesion.rol})`;
 }
 
-function registrarAcceso(){
+function registrarAcceso(usuario) {
     let accesos = JSON.parse(sessionStorage.getItem('accesos')) || [];
 
-    accesos.push('Acceso ' + (accesos.length + 1) + ': ' + new Date().toLocaleString());
+    accesos.push({
+        numero: accesos.length + 1,
+        user: usuario.user,
+        rol: usuario.rol,
+        fecha: new Date().toLocaleString()
+    });
 
     sessionStorage.setItem('accesos', JSON.stringify(accesos));
 }
