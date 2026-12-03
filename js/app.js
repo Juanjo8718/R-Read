@@ -1,6 +1,3 @@
-
-/* FUNCIONES GENERALES DE R-READ */
-
 function obtenerSesion() {
     try {
         return JSON.parse(sessionStorage.getItem('sesionActiva'));
@@ -111,9 +108,6 @@ function registrarAcceso(usuario) {
     }
 }
 
-
-/* GESTIÓN DE LIBROS LOCALES */
-
 function leerLibrosNuevos() {
     try {
         return JSON.parse(localStorage.getItem('rread_libros') || '[]');
@@ -133,96 +127,114 @@ function guardarLibrosNuevos(libros) {
     }
 }
 
-
-/* BUSCADORES */
-
 function inicializarBuscadores() {
-    document.querySelectorAll('form').forEach(form => {
+    const selectoresTarjetas = '#libros .card-libro, main .card-libro';
+    const formularios = [...document.querySelectorAll('form')];
 
-        const input = form.querySelector(
-            'input[type="search"], input[name="buscar"]'
-        );
+    const inputs = formularios
+        .map(form => ({
+            form,
+            input: form.querySelector('input[type="search"], input[name="buscar"]')
+        }))
+        .filter(item => item.input);
 
-        if (!input || form.dataset.busquedaInicializada) return;
+    if (!inputs.length) {
+        console.warn('R-Read: no se encontró un campo de búsqueda.');
+        return;
+    }
+
+    let terminoActual = '';
+
+    function obtenerTarjetas() {
+        return [...document.querySelectorAll(selectoresTarjetas)];
+    }
+
+    function obtenerAviso() {
+        let aviso = document.getElementById('avisoBusquedaRread');
+
+        if (!aviso) {
+            aviso = document.createElement('p');
+            aviso.id = 'avisoBusquedaRread';
+            aviso.className = 'text-center my-3';
+
+            const catalogo = document.querySelector('#libros');
+            if (catalogo) catalogo.prepend(aviso);
+        }
+
+        return aviso;
+    }
+
+    function aplicarBusqueda(termino) {
+        terminoActual = (termino || '').trim().toLocaleLowerCase('es');
+
+        const tarjetas = obtenerTarjetas();
+        let visibles = 0;
+
+        tarjetas.forEach(card => {
+            const texto = (card.textContent || '').toLocaleLowerCase('es');
+            const coincide = !terminoActual || texto.includes(terminoActual);
+            const elementoVisible = card.closest('.col') || card;
+
+            elementoVisible.classList.toggle('d-none', !coincide);
+
+            if (coincide) visibles++;
+        });
+
+        const aviso = obtenerAviso();
+
+        if (aviso) {
+            if (!tarjetas.length) {
+                aviso.textContent = 'El catálogo todavía no ha cargado los libros. Intenta nuevamente en unos segundos.';
+            } else if (visibles) {
+                aviso.textContent = terminoActual
+                    ? `Se encontraron ${visibles} libro(s).`
+                    : `Se muestran ${visibles} libro(s).`;
+            } else {
+                aviso.textContent = 'No se encontraron libros con ese título o autor.';
+            }
+        }
+
+        return visibles;
+    }
+
+    inputs.forEach(({ form, input }) => {
+        if (form.dataset.busquedaInicializada === 'true') return;
 
         form.dataset.busquedaInicializada = 'true';
 
-        form.addEventListener('submit', e => {
-            e.preventDefault();
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            aplicarBusqueda(input.value);
+        });
 
-            const termino = input.value.trim().toLocaleLowerCase('es');
-
-            const tarjetas = [
-                ...document.querySelectorAll(
-                    '#libros .card-libro, main .card-libro'
-                )
-            ];
-
-            if (!tarjetas.length) {
-                const destino = obtenerSesion()?.url || 'principalUsuario.html';
-
-                window.location.href =
-                    `${destino}?buscar=${encodeURIComponent(input.value.trim())}#libros`;
-
-                return;
-            }
-
-            let visibles = 0;
-
-            tarjetas.forEach(card => {
-                const coincide = !termino ||
-                    card.textContent.toLocaleLowerCase('es').includes(termino);
-
-                const columna = card.closest('.col');
-
-                if (columna) {
-                    columna.classList.toggle('d-none', !coincide);
-                }
-
-                if (coincide) visibles++;
-            });
-
-            let aviso = document.getElementById('avisoBusquedaRread');
-
-            if (!aviso) {
-                aviso = document.createElement('p');
-                aviso.id = 'avisoBusquedaRread';
-                aviso.className = 'text-center my-3';
-
-                document.querySelector('#libros')?.prepend(aviso);
-            }
-
-            if (aviso) {
-                aviso.textContent = visibles
-                    ? `Se encontraron ${visibles} libro(s).`
-                    : 'No se encontraron libros con ese título.';
-            }
+        input.addEventListener('input', () => {
+            aplicarBusqueda(input.value);
         });
     });
 
-    const params = new URLSearchParams(location.search);
-    const buscar = params.get('buscar');
+    const catalogo = document.querySelector('#libros');
 
-    if (buscar) {
-        const input = document.querySelector(
-            'input[type="search"], input[name="buscar"]'
-        );
+    if (catalogo && !catalogo.dataset.observadorBusqueda) {
+        catalogo.dataset.observadorBusqueda = 'true';
 
-        if (input) {
-            input.value = buscar;
+        const observador = new MutationObserver(() => {
+            if (terminoActual) aplicarBusqueda(terminoActual);
+        });
 
-            input.closest('form')?.dispatchEvent(
-                new Event('submit', {
-                    bubbles: true,
-                    cancelable: true
-                })
-            );
-        }
+        observador.observe(catalogo, {
+            childList: true,
+            subtree: true
+        });
+    }
+
+    const parametros = new URLSearchParams(window.location.search);
+    const busquedaInicial = parametros.get('buscar');
+
+    if (busquedaInicial) {
+        inputs[0].input.value = busquedaInicial;
+        aplicarBusqueda(busquedaInicial);
     }
 }
-
-
-/* EDICIÓN DE LIBROS */
 
 function inicializarEdicionLibro() {
     const barra = document.querySelector('.botones-edicion');
@@ -279,7 +291,6 @@ function inicializarEdicionLibro() {
     if (botones[0]) {
         botones[0].addEventListener('click', () => {
             campos.forEach(c => c.disabled = false);
-
             alert('Ahora puedes editar la información del libro.');
         });
     }
@@ -298,9 +309,7 @@ function inicializarEdicionLibro() {
 
             try {
                 localStorage.setItem(clave, JSON.stringify(datos));
-
                 campos.forEach(c => c.disabled = true);
-
                 alert('Los cambios del libro se guardaron correctamente.');
 
             } catch (error) {
@@ -310,9 +319,6 @@ function inicializarEdicionLibro() {
         });
     }
 }
-
-
-/* AGREGAR LIBROS */
 
 function inicializarAgregarLibro() {
     const guardar = [
@@ -391,13 +397,9 @@ function inicializarAgregarLibro() {
         }
 
         alert('El libro se guardó correctamente.');
-
         window.location.href = 'principalAdmin.html';
     });
 }
-
-
-/* MOSTRAR LIBROS NUEVOS */
 
 function mostrarLibrosNuevos() {
     const contenedor = document.querySelector('#libros .row');
@@ -407,7 +409,6 @@ function mostrarLibrosNuevos() {
     const libros = leerLibrosNuevos();
 
     libros.forEach(libro => {
-
         if (contenedor.querySelector(
             `[data-rread-id="${libro.id}"]`
         )) return;
@@ -444,9 +445,6 @@ function mostrarLibrosNuevos() {
         contenedor.append(col);
     });
 }
-
-
-/* DETALLES DE LIBROS NUEVOS */
 
 function cargarDetalleNuevo() {
     const id = new URLSearchParams(location.search).get('id');
@@ -489,11 +487,7 @@ function cargarDetalleNuevo() {
     });
 }
 
-
-/* INICIALIZACIÓN GENERAL */
-
 document.addEventListener('DOMContentLoaded', () => {
-
     const inicializadores = [
         inicializarBuscadores,
         inicializarEdicionLibro,
@@ -505,10 +499,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             funcion();
         } catch (error) {
-            console.error(
-                `Error en ${funcion.name}:`,
-                error
-            );
+            console.error(`Error en ${funcion.name}:`, error);
         }
     });
 
