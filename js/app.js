@@ -32,7 +32,8 @@ function cerrarSesion(e) {
 
     if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
         sessionStorage.removeItem('sesionActiva');
-        window.location.replace('./index.html');
+        alert('Sesión eliminada: ' + sessionStorage.getItem('sesionActiva'));
+        window.location.replace('/index.html');
     }
 }
 
