@@ -1,27 +1,37 @@
-const base = [
-    { user: 'admin', pass: '12345', rol: 'Administrador', url: 'principal.html' },
-    { user: 'usuario', pass: '12345', rol: 'Usuario', url: 'principal.html' },
-];
 
 function iniciarSesion(e) {
     e.preventDefault();
- 
+
+    const inputRole = document.getElementById('inputRole').value;
     const inputUser = document.getElementById('inputUser').value.trim();
     const inputPass = document.getElementById('inputPass').value.trim();
- 
-    const usuarioAutenticado = base.find(
-        u => u.user === inputUser && u.pass === inputPass
-    );
- 
+
+    let usuarioAutenticado;
+
+    if (inputRole === 'admin' && inputPass === '12345') {
+        usuarioAutenticado = {
+            user: inputUser,
+            rol: 'Administrador',
+            url: 'principalAdmin.html'
+        };
+
+    } else if (inputRole === 'usuario' && inputPass === '12345') {
+        usuarioAutenticado = {
+            user: inputUser,
+            rol: 'Usuario',
+            url: 'principalUsuario.html'
+        };
+    }
+
     if (usuarioAutenticado) {
         sessionStorage.setItem('sesionActiva', JSON.stringify(usuarioAutenticado));
         registrarAcceso();
         window.location.href = usuarioAutenticado.url;
- 
+
     } else {
         document.getElementById('errorMsg').classList.remove('d-none');
     }
-} 
+}
 
 function cerrarSesion(){
     if(confirm('¿Estás seguro de que deseas cerrar sesión?')){
@@ -30,7 +40,6 @@ function cerrarSesion(){
     }
 }
 
- 
 function saltarLoginSiAutenticado(){
     const sesion=JSON.parse(sessionStorage.getItem('sesionActiva'));
 
@@ -40,23 +49,28 @@ function saltarLoginSiAutenticado(){
     }
 }
 
- 
 function verificarAcceso(rolRequerido) {
- 
     const sesion = JSON.parse(sessionStorage.getItem('sesionActiva'));
- 
-    if (!sesion) {
-        window.location.href = "index.html";
- 
-    } else if (sesion.rol !== rolRequerido) {
-        window.location.href = sesion.url;
- 
-    } else {
-        document.getElementById('infoUsuario').textContent =
-            `🤦‍♀️${sesion.user} (${sesion.rol})`;
-    }
-}
 
+    if (!sesion) {
+        window.location.href = 'index.html';
+        return;
+    }
+
+    if (sesion.rol !== rolRequerido) {
+        const paginaActual = window.location.pathname.split('/').pop();
+
+        if (paginaActual !== sesion.url) {
+            window.location.href = sesion.url;
+        } else {
+            console.error(`Rol requerido "${rolRequerido}" no coincide con "${sesion.rol}"`);
+        }
+        return;
+    }
+
+    document.getElementById('infoUsuario').textContent =
+        `🤦‍♀️${sesion.user} (${sesion.rol})`;
+}
 
 function registrarAcceso(){
     let accesos = JSON.parse(sessionStorage.getItem('accesos')) || [];

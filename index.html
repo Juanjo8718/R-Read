@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -7,8 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-white d-flex align-items-center vh-100">
- <img src="images/logo.png"
-     style="position: absolute; top: 20px; left: 25px; width: 75px;">
+    <img src="images/logo.png" style="position: absolute; top: 20px; left: 25px; width: 75px;">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-4">
@@ -17,12 +17,17 @@
                         <h4 class="mb-0">Control de Acceso R-Read</h4>
                     </div>
                     <div class="card-body p-4">
-                        <div class="alert alert-secondary small text-center">
-                            admin / usuario <br>Clave para todos: <strong>12345</strong>
-                        </div>
                         <form id="formLogin">
                             <div class="mb-3">
-                                <label class="form-label fw-bold">Usuario</label>
+                                <label class="form-label fw-bold">Rol</label>
+                                <select id="inputRole" class="form-select" required>
+                                    <option value="">Selecciona un rol</option>
+                                    <option value="admin">Administrador</option>
+                                    <option value="usuario">Usuario</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Nombre</label>
                                 <input type="text" id="inputUser" class="form-control" required>
                             </div>
                             <div class="mb-4">
@@ -37,10 +42,9 @@
             </div>
         </div>
     </div>
- 
+
     <script src="js/app.js"></script>
     <script>
-
         document.addEventListener('DOMContentLoaded', saltarLoginSiAutenticado);
         document.getElementById('formLogin').addEventListener('submit', iniciarSesion);
     </script>
