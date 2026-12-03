@@ -29,7 +29,8 @@ function iniciarSesion(e) {
 
 function cerrarSesion(e) {
     if (e) e.preventDefault();
-
+    e.stopPropagation();
+    
     if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
         sessionStorage.removeItem('sesionActiva');
         alert('Sesión eliminada: ' + sessionStorage.getItem('sesionActiva'));
