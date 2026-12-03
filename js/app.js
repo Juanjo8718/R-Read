@@ -28,13 +28,12 @@ function iniciarSesion(e) {
 }
 
 function cerrarSesion(e) {
-    if (e){ e.preventDefault();
-          }
-    
+    if (e) e.preventDefault();
+
     if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
         sessionStorage.removeItem('sesionActiva');
-        alert('Sesión eliminada: ' + sessionStorage.getItem('sesionActiva'));
-        window.location.replace('/index.html');
+
+        window.location.href = 'index.html';
     }
 }
 
